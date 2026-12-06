@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тайный Санта 🎄</title>
+<style>
+  :root{--bg:#0f2a22;--card:#fffaf0;--red:#c0392b;--red2:#e74c3c;--gold:#e8b64c;--ink:#2b1d14;--muted:#7a6a5c}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(ellipse at top,#1d4a3b 0%,var(--bg) 60%,#081812 100%);color:var(--ink);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow-x:hidden}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .flake{position:absolute;top:-20px;color:#fff;opacity:.8;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  .card{position:relative;z-index:1;width:100%;max-width:420px;background:var(--card);border-radius:24px;
+    padding:32px 24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.45);text-align:center}
+  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;border-radius:24px 24px 0 0;
+    background:repeating-linear-gradient(45deg,var(--red) 0 14px,#fff 14px 28px)}
+  .emoji{font-size:56px;line-height:1;margin-bottom:12px}
+  h1{font-size:26px;margin-bottom:8px;color:var(--red)}
+  p{color:var(--muted);font-size:16px;line-height:1.45}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:14px;transition:transform .1s,background .2s}
+  button:active{transform:scale(.97)}
+  .name{background:#fff;border:2px solid #ead9c2;padding:14px 8px;font-size:17px;font-weight:600;color:var(--ink)}
+  .name:hover{border-color:var(--gold);background:#fff7e6}
+  .primary{background:var(--red);color:#fff;padding:16px 20px;font-size:18px;font-weight:700;width:100%;margin-top:22px}
+  .primary:hover{background:var(--red2)}
+  .ghost{background:none;color:var(--muted);padding:12px;font-size:15px;margin-top:8px;text-decoration:underline}
+  .who{font-size:30px;font-weight:800;color:var(--ink);margin:6px 0 2px}
+  .gift{margin:22px 0 4px;padding:26px 16px;border-radius:18px;background:linear-gradient(135deg,#fff3d6,#ffe2b8);
+    border:2px dashed var(--gold)}
+  .gift .who{font-size:36px;color:var(--red)}
+  .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+  .hint{font-size:14px;margin-top:16px}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+
+<main class="card">
+  <section id="s1">
+    <div class="emoji">🎅</div>
+    <h1>Тайный Санта</h1>
+    <p>Нажми на своё имя, и узнаешь, кому ты даришь подарок</p>
+    <div class="grid" id="names"></div>
+  </section>
+
+  <section id="s2" class="hidden">
+    <div class="emoji">🤫</div>
+    <p>Ты точно</p>
+    <div class="who" id="me"></div>
+    <p class="hint">Убедись, что никто не смотрит в экран</p>
+    <button class="primary" id="go">Да, это я, показать</button>
+    <button class="ghost" id="back1">Нет, выбрать другое имя</button>
+  </section>
+
+  <section id="s3" class="hidden">
+    <div class="emoji">🎁</div>
+    <p>Ты даришь подарок</p>
+    <div class="gift pop"><div class="who" id="to"></div></div>
+    <p class="hint">Запомни и никому не говори 🤐</p>
+    <button class="ghost" id="back2">Закрыть</button>
+  </section>
+</main>
+
+<script>
+var P = {"salt": "78819e7e37224b0a", "data": {"Баба Люда": "56zohOnR59UT55zjtLKA", "Деда Юра": "56foj+ne593jiuKC", "Полина": "56TogenZ59UT55zij7O/", "Мама Юля": "56fogena59UT55PihLO4sWA=", "Папа Саша": "55boiujqF7WP54nihLKEsFhPYGFf", "Юля младшая": "56Loiejl593jjOKJ", "Кирилл": "56jpsend59jjhw==", "Арина": "56nogenU59UT56njurKEsWA="}, "names": ["Баба Люда", "Деда Юра", "Мама Юля", "Папа Саша", "Полина", "Кирилл", "Юля младшая", "Арина"]};
+var chosen = null;
+var $ = function(id){return document.getElementById(id)};
+function show(id){["s1","s2","s3"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)})}
+function decode(giver){
+  var raw = atob(P.data[giver]);
+  var key = new TextEncoder().encode(P.salt + giver);
+  var out = new Uint8Array(raw.length);
+  for (var i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i) ^ key[i % key.length];
+  return new TextDecoder().decode(out);
+}
+P.names.forEach(function(n){
+  var b = document.createElement("button");
+  b.className = "name"; b.textContent = n;
+  b.onclick = function(){ chosen = n; $("me").textContent = n + "?"; show("s2"); };
+  $("names").appendChild(b);
+});
+$("go").onclick = function(){ $("to").textContent = decode(chosen); show("s3"); };
+$("back1").onclick = function(){ show("s1"); };
+$("back2").onclick = function(){ $("to").textContent = ""; show("s1"); };
+
+// снежинки
+for (var i=0;i<28;i++){
+  var f = document.createElement("div");
+  f.className = "flake"; f.textContent = Math.random()<.5 ? "❄" : "•";
+  f.style.left = Math.random()*100 + "vw";
+  f.style.fontSize = (8 + Math.random()*14) + "px";
+  f.style.animationDuration = (6 + Math.random()*10) + "s";
+  f.style.animationDelay = (-Math.random()*16) + "s";
+  $("snow").appendChild(f);
+}
+</script>
+</body>
+</html>
